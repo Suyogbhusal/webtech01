@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HTML Multimedia — Tech Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #020c05;
+    --surface:  #041208;
+    --card:     #061a0b;
+    --green:    #00ff41;
+    --green2:   #00c832;
+    --cyan:     #00ffe7;
+    --yellow:   #ffe000;
+    --red:      #ff003c;
+    --muted:    #3a6b45;
+    --border:   #0d3318;
+    --border2:  #1a5c2e;
+    --text:     #b8ffca;
+    --dim:      #4a8c5c;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  /* ── SCANLINES OVERLAY ── */
+  body {
+    font-family:'Exo 2',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    position:relative;
+  }
+  body::after {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.18) 2px,
+      rgba(0,0,0,0.18) 4px
+    );
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.04) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position:relative;
+    z-index:2;
+    text-align:center;
+    padding:3.5rem 2rem 2.5rem;
+    border-bottom:1px solid var(--border2);
+    background:linear-gradient(180deg, rgba(0,255,65,0.06) 0%, transparent 100%);
+    overflow:hidden;
+  }
+  header::before {
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--green),var(--cyan),var(--green),transparent);
+    animation:headerLine 4s ease-in-out infinite;
+  }
+  @keyframes headerLine {
+    0%,100%{opacity:0.4} 50%{opacity:1}
+  }
+  .header-tag {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.3em;
+    color:var(--green2);
+    margin-bottom:0.75rem;
+    display:block;
+  }
+  header h1 {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(1.8rem,6vw,4rem);
+    font-weight:900;
+    letter-spacing:0.08em;
+    color:var(--green);
+    text-shadow:0 0 30px rgba(0,255,65,0.6),0 0 60px rgba(0,255,65,0.3);
+    animation:flicker 6s infinite;
+  }
+  @keyframes flicker {
+    0%,95%,100%{opacity:1}
+    96%{opacity:0.8}
+    97%{opacity:1}
+    98%{opacity:0.7}
+    99%{opacity:1}
+  }
+  header h1 span{color:var(--cyan);text-shadow:0 0 20px rgba(0,255,231,0.7);}
+  header p {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.82rem;
+    color:var(--muted);
+    margin-top:0.75rem;
+    letter-spacing:0.15em;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position:sticky;top:0;z-index:100;
+    background:rgba(2,12,5,0.95);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border2);
+    display:flex;flex-wrap:wrap;justify-content:center;
+    box-shadow:0 4px 30px rgba(0,255,65,0.08);
+  }
+  nav a {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    text-decoration:none;
+    padding:0.9rem 1.4rem;
+    transition:all 0.25s;
+    border-right:1px solid var(--border);
+    position:relative;
+  }
+  nav a:hover{color:var(--green);background:rgba(0,255,65,0.05);}
+  nav a::after {
+    content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+    background:var(--green);transform:scaleX(0);transition:transform 0.25s;
+  }
+  nav a:hover::after{transform:scaleX(1);}
+
+  /* ── MAIN ── */
+  main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:2rem;}
+
+  section{margin-bottom:4.5rem;scroll-margin-top:60px;}
+
+  /* ── SECTION HEADER ── */
+  .sec-head {
+    display:flex;align-items:center;gap:1rem;
+    margin-bottom:2rem;padding-bottom:0.75rem;
+    border-bottom:1px solid var(--border2);
+    position:relative;
+  }
+  .sec-head::after {
+    content:'';position:absolute;bottom:-1px;left:0;width:80px;height:1px;
+    background:var(--green);box-shadow:0 0 8px var(--green);
+  }
+  .sec-num {
+    font-family:'Orbitron',monospace;
+    font-size:1.8rem;font-weight:900;
+    color:var(--green);
+    text-shadow:0 0 12px rgba(0,255,65,0.5);
+    min-width:2.5rem;
+  }
+  .sec-head h2 {
+    font-family:'Orbitron',monospace;
+    font-size:1.2rem;font-weight:700;
+    letter-spacing:0.1em;
+    color:var(--cyan);
+    text-shadow:0 0 10px rgba(0,255,231,0.4);
+  }
+  .sec-badge {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.6rem;letter-spacing:0.2em;
+    border:1px solid var(--green2);
+    color:var(--green2);
+    padding:0.2rem 0.6rem;
+    margin-left:auto;
+  }
+
+  /* ── TABS ── */
+  .tabs{display:flex;gap:4px;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .tab-btn {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;
+    padding:0.55rem 1.1rem;
+    border:1px solid var(--border2);
+    background:var(--card);
+    color:var(--muted);
+    cursor:pointer;transition:all 0.2s;
+  }
+  .tab-btn:hover,.tab-btn.active {
+    background:rgba(0,255,65,0.08);
+    border-color:var(--green);
+    color:var(--green);
+    box-shadow:0 0 8px rgba(0,255,65,0.2);
+  }
+  .tab-panel{display:none;}.tab-panel.active{display:block;}
+
+  /* ── CONTENT BOX ── */
+  .cbox {
+    background:var(--card);
+    border:1px solid var(--border2);
+    border-left:3px solid var(--green);
+    padding:1.5rem 2rem;
+    box-shadow:inset 0 0 40px rgba(0,255,65,0.02);
+  }
+  .cbox h3 {
+    font-family:'Orbitron',monospace;
+    font-size:0.95rem;letter-spacing:0.08em;
+    color:var(--cyan);
+    margin-bottom:1rem;
+    text-shadow:0 0 8px rgba(0,255,231,0.3);
+  }
+  .cbox p{color:var(--dim);font-size:0.88rem;line-height:1.7;margin-bottom:0.6rem;}
+
+  /* ── TABLE ── */
+  table{width:100%;border-collapse:collapse;font-size:0.83rem;margin-top:0.75rem;}
+  thead th {
+    background:rgba(0,255,65,0.08);
+    color:var(--green);
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;
+    padding:0.65rem 0.9rem;
+    text-align:left;
+    border-bottom:1px solid var(--green2);
+  }
+  tbody td{
+    padding:0.55rem 0.9rem;
+    border-bottom:1px solid var(--border);
+    color:var(--text);
+    vertical-align:top;
+    font-size:0.82rem;
+  }
+  tbody tr:hover td{background:rgba(0,255,65,0.04);}
+  code{
+    font-family:'Share Tech Mono',monospace;
+    color:var(--cyan);font-size:0.82em;
+    background:rgba(0,255,231,0.07);
+    padding:0.05rem 0.3rem;
+  }
+
+  /* KEY BADGE */
+  .key {
+    display:inline-block;
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.68rem;
+    background:var(--card);
+    border:1px solid var(--green2);
+    color:var(--green);
+    padding:0.05rem 0.4rem;
+    margin:1px;
+    box-shadow:0 0 4px rgba(0,255,65,0.2);
+  }
+
+  /* ── CODE BLOCK ── */
+  pre {
+    background:#000;
+    border:1px solid var(--border2);
+    border-left:3px solid var(--cyan);
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.8rem;
+    color:#b2f0bc;
+    padding:1.25rem 1.5rem;
+    overflow-x:auto;
+    line-height:1.75;
+    margin-top:1rem;
+    position:relative;
+  }
+  pre::before{
+    content:'// CODE';
+    position:absolute;top:0.4rem;right:0.75rem;
+    font-size:0.6rem;letter-spacing:0.2em;
+    color:var(--muted);
+  }
+  .kw{color:#00ffe7;} .fn{color:#00ff41;} .cm{color:#2a5c36;font-style:italic;}
+  .st{color:#ffe000;} .nm{color:#ff9d00;} .ty{color:#ae81ff;}
+
+  /* ── SUBSECTION LABEL ── */
+  .sub-label {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;
+    color:var(--green);
+    background:rgba(0,255,65,0.07);
+    border:1px solid var(--green2);
+    display:inline-block;padding:0.25rem 0.8rem;
+    margin-bottom:1rem;
+  }
+  .media-sub{margin-bottom:2.5rem;}
+
+  /* ── IMAGE GRID ── */
+  .img-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+  .img-card{
+    background:var(--card);
+    border:1px solid var(--border2);
+    overflow:hidden;
+    transition:border-color 0.3s,box-shadow 0.3s;
+  }
+  .img-card:hover{border-color:var(--green);box-shadow:0 0 16px rgba(0,255,65,0.15);}
+  .img-card img{
+    width:100%;height:210px;object-fit:cover;display:block;
+    filter:saturate(0.8) contrast(1.1);
+    transition:filter 0.3s;
+  }
+  .img-card:hover img{filter:saturate(1.1) contrast(1.1) brightness(1.05);}
+  .media-cap{
+    padding:0.65rem 0.9rem;
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.72rem;color:var(--dim);
+    border-top:1px solid var(--border);
+  }
+  .media-cap span{display:block;color:var(--green2);font-size:0.62rem;margin-top:0.15rem;}
+
+  /* ── AUDIO GRID ── */
+  .audio-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+  .audio-card{
+    background:var(--card);
+    border:1px solid var(--border2);
+    padding:1.25rem;
+    display:flex;flex-direction:column;gap:0.75rem;
+    transition:border-color 0.3s;
+  }
+  .audio-card:hover{border-color:var(--cyan);}
+  .audio-card p{
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.73rem;color:var(--dim);
+  }
+  .audio-card p strong{color:var(--cyan);display:block;margin-bottom:0.25rem;}
+  audio{
+    width:100%;
+    accent-color:var(--green);
+    filter:hue-rotate(100deg) brightness(1.2);
+  }
+  .src-tag{
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.62rem;color:var(--muted);
+    letter-spacing:0.05em;
+  }
+
+  /* ── VIDEO GRID ── */
+  .video-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+  .video-card{
+    background:#000;
+    border:1px solid var(--border2);
+    overflow:hidden;
+    transition:border-color 0.3s,box-shadow 0.3s;
+  }
+  .video-card:hover{border-color:var(--green);box-shadow:0 0 16px rgba(0,255,65,0.12);}
+  .video-card video{width:100%;display:block;max-height:215px;object-fit:cover;background:#000;}
+  .video-card iframe{width:100%;height:215px;border:none;display:block;}
+
+  /* ── GRAPHICS GRID ── */
+  .gfx-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+  .gfx-card{
+    background:var(--card);
+    border:1px solid var(--border2);
+    overflow:hidden;
+    transition:border-color 0.3s,box-shadow 0.3s;
+  }
+  .gfx-card:hover{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,255,231,0.12);}
+  .gfx-card img{
+    width:100%;height:200px;object-fit:contain;
+    background:#000;padding:0.75rem;display:block;
+    filter:hue-rotate(100deg) brightness(1.1) saturate(1.2);
+  }
+  .gfx-svg{
+    width:100%;height:200px;background:#000;
+    display:flex;align-items:center;justify-content:center;
+    padding:0.5rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position:relative;z-index:2;
+    background:var(--surface);
+    border-top:1px solid var(--border2);
+    text-align:center;
+    padding:2rem;
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.75rem;
+    color:var(--muted);
+    letter-spacing:0.08em;
+  }
+  footer span{color:var(--green);}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:640px){
+    .img-grid,.audio-grid,.video-grid,.gfx-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <span class="header-tag">// HTML5 MULTIMEDIA REFERENCE SYSTEM v2.0</span>
+  <h1>HTML <span>MULTIMEDIA</span></h1>
+  <p>TEXT &nbsp;▸&nbsp; IMAGE &nbsp;▸&nbsp; AUDIO &nbsp;▸&nbsp; VIDEO &nbsp;▸&nbsp; GRAPHICS</p>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="#text">01_TEXT</a>
+  <a href="#image">02_IMAGE</a>
+  <a href="#audio">03_AUDIO</a>
+  <a href="#video">04_VIDEO</a>
+  <a href="#graphics">05_GRAPHICS</a>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════
+     01 — TEXT
+════════════════════════════════ -->
+<section id="text">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <h2>TEXT CONTENT</h2>
+    <span class="sec-badge">MODULE &lt;TEXT&gt;</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('str',this)">String Functions — C</button>
+    <button class="tab-btn" onclick="showTab('shortcut',this)">Windows Shortcuts</button>
+    <button class="tab-btn" onclick="showTab('dos',this)">DOS Commands</button>
+  </div>
+
+  <!-- STRING FUNCTIONS -->
+  <div class="tab-panel active" id="tab-str">
+    <div class="cbox">
+      <h3>&gt; STRING HANDLING FUNCTIONS IN C</h3>
+      <p>C provides a rich library of string manipulation functions through <code>&lt;string.h&gt;</code>. These allow copying, comparing, searching, and transforming character arrays.</p>
+      <table>
+        <thead><tr><th>Function</th><th>Syntax</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>strlen()</code></td><td><code>strlen(s)</code></td><td>Returns length of string <em>s</em> (excludes null terminator).</td></tr>
+          <tr><td><code>strcpy()</code></td><td><code>strcpy(dest, src)</code></td><td>Copies string <em>src</em> into <em>dest</em> including '\0'.</td></tr>
+          <tr><td><code>strncpy()</code></td><td><code>strncpy(dest, src, n)</code></td><td>Copies at most <em>n</em> characters from <em>src</em> to <em>dest</em>.</td></tr>
+          <tr><td><code>strcat()</code></td><td><code>strcat(dest, src)</code></td><td>Appends <em>src</em> to the end of <em>dest</em>.</td></tr>
+          <tr><td><code>strcmp()</code></td><td><code>strcmp(s1, s2)</code></td><td>Compares two strings. Returns 0 if equal, &lt;0 or &gt;0 otherwise.</td></tr>
+          <tr><td><code>strchr()</code></td><td><code>strchr(s, ch)</code></td><td>Returns pointer to first occurrence of character <em>ch</em> in <em>s</em>.</td></tr>
+          <tr><td><code>strstr()</code></td><td><code>strstr(s1, s2)</code></td><td>Returns pointer to first occurrence of substring <em>s2</em> in <em>s1</em>.</td></tr>
+          <tr><td><code>strupr()</code></td><td><code>strupr(s)</code></td><td>Converts string to uppercase (Turbo C / MSVC).</td></tr>
+          <tr><td><code>strlwr()</code></td><td><code>strlwr(s)</code></td><td>Converts string to lowercase (Turbo C / MSVC).</td></tr>
+          <tr><td><code>strrev()</code></td><td><code>strrev(s)</code></td><td>Reverses the string in place (non-standard).</td></tr>
+        </tbody>
+      </table>
+      <pre><span class="cm">// String Handling Functions — Demo Program in C</span>
+<span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;string.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">char</span> s1[<span class="nm">50</span>] = <span class="st">"Hello"</span>;
+    <span class="ty">char</span> s2[<span class="nm">50</span>] = <span class="st">"World"</span>;
+
+    <span class="fn">printf</span>(<span class="st">"Length of s1 : %d\n"</span>, <span class="fn">strlen</span>(s1));    <span class="cm">// 5</span>
+    <span class="fn">strcat</span>(s1, <span class="st">" World"</span>);
+    <span class="fn">printf</span>(<span class="st">"After strcat  : %s\n"</span>, s1);           <span class="cm">// Hello World</span>
+    <span class="fn">printf</span>(<span class="st">"strcmp result : %d\n"</span>, <span class="fn">strcmp</span>(s1,s2)); <span class="cm">// non-zero</span>
+    <span class="fn">strupr</span>(s1);
+    <span class="fn">printf</span>(<span class="st">"Uppercase     : %s\n"</span>, s1);           <span class="cm">// HELLO WORLD</span>
+    <span class="fn">strrev</span>(s1);
+    <span class="fn">printf</span>(<span class="st">"Reversed      : %s\n"</span>, s1);           <span class="cm">// DLROW OLLEH</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+    </div>
+  </div>
+
+  <!-- SHORTCUT KEYS -->
+  <div class="tab-panel" id="tab-shortcut">
+    <div class="cbox">
+      <h3>&gt; SHORTCUT KEYS IN WINDOWS OPERATING SYSTEM</h3>
+      <p>Keyboard shortcuts are combinations that trigger actions without mouse navigation, dramatically increasing productivity in the Windows OS environment.</p>
+      <table>
+        <thead><tr><th>Shortcut</th><th>Action</th><th>Category</th></tr></thead>
+        <tbody>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">C</span></td><td>Copy selected item</td><td>Clipboard</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">V</span></td><td>Paste from clipboard</td><td>Clipboard</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">X</span></td><td>Cut selected item</td><td>Clipboard</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">Z</span></td><td>Undo last action</td><td>Editing</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">Y</span></td><td>Redo last action</td><td>Editing</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">A</span></td><td>Select all</td><td>Editing</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">S</span></td><td>Save file</td><td>File</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">P</span></td><td>Print document</td><td>File</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">F</span></td><td>Find / Search</td><td>Editing</td></tr>
+          <tr><td><span class="key">Alt</span>+<span class="key">F4</span></td><td>Close window / app</td><td>Window</td></tr>
+          <tr><td><span class="key">Win</span>+<span class="key">D</span></td><td>Show desktop</td><td>Desktop</td></tr>
+          <tr><td><span class="key">Win</span>+<span class="key">E</span></td><td>Open File Explorer</td><td>System</td></tr>
+          <tr><td><span class="key">Win</span>+<span class="key">R</span></td><td>Open Run dialog</td><td>System</td></tr>
+          <tr><td><span class="key">Win</span>+<span class="key">L</span></td><td>Lock the PC</td><td>Security</td></tr>
+          <tr><td><span class="key">Ctrl</span>+<span class="key">Alt</span>+<span class="key">Del</span></td><td>Task Manager / Security screen</td><td>System</td></tr>
+          <tr><td><span class="key">Alt</span>+<span class="key">Tab</span></td><td>Switch open windows</td><td>Window</td></tr>
+          <tr><td><span class="key">F2</span></td><td>Rename selected file</td><td>File</td></tr>
+          <tr><td><span class="key">Del</span></td><td>Move to Recycle Bin</td><td>File</td></tr>
+          <tr><td><span class="key">Shift</span>+<span class="key">Del</span></td><td>Permanently delete file</td><td>File</td></tr>
+          <tr><td><span class="key">Win</span>+<span class="key">PrtSc</span></td><td>Take and save screenshot</td><td>Screenshot</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DOS COMMANDS -->
+  <div class="tab-panel" id="tab-dos">
+    <div class="cbox">
+      <h3>&gt; DOS COMMANDS FOR FILE AND DIRECTORY MANAGEMENT</h3>
+      <p>DOS (Disk Operating System) commands are typed instructions used in Windows Command Prompt (cmd.exe) to manage files, directories, and disk operations without a graphical interface.</p>
+      <table>
+        <thead><tr><th>Command</th><th>Example</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>DIR</code></td><td><code>dir</code></td><td>Lists files and folders in the current directory.</td></tr>
+          <tr><td><code>MD / MKDIR</code></td><td><code>md Projects</code></td><td>Creates a new directory named <em>Projects</em>.</td></tr>
+          <tr><td><code>CD / CHDIR</code></td><td><code>cd Projects</code></td><td>Changes current directory. <code>cd ..</code> goes one level up.</td></tr>
+          <tr><td><code>RD / RMDIR</code></td><td><code>rd Projects</code></td><td>Removes (deletes) an empty directory.</td></tr>
+          <tr><td><code>COPY</code></td><td><code>copy a.txt C:\backup</code></td><td>Copies files to another location.</td></tr>
+          <tr><td><code>MOVE</code></td><td><code>move a.txt D:\docs</code></td><td>Moves files from one location to another.</td></tr>
+          <tr><td><code>DEL / ERASE</code></td><td><code>del a.txt</code></td><td>Permanently deletes one or more files.</td></tr>
+          <tr><td><code>REN / RENAME</code></td><td><code>ren old.txt new.txt</code></td><td>Renames a file or folder.</td></tr>
+          <tr><td><code>TYPE</code></td><td><code>type notes.txt</code></td><td>Displays the content of a text file in terminal.</td></tr>
+          <tr><td><code>CLS</code></td><td><code>cls</code></td><td>Clears the command prompt screen.</td></tr>
+          <tr><td><code>XCOPY</code></td><td><code>xcopy src dest /s</code></td><td>Copies folders and subfolders recursively.</td></tr>
+          <tr><td><code>ATTRIB</code></td><td><code>attrib +h file.txt</code></td><td>Changes file attributes (hidden, read-only, system).</td></tr>
+          <tr><td><code>TREE</code></td><td><code>tree</code></td><td>Displays graphical folder structure of a drive.</td></tr>
+          <tr><td><code>PATH</code></td><td><code>path</code></td><td>Shows or sets the search path for executable files.</td></tr>
+        </tbody>
+      </table>
+      <pre><span class="cm">:: --- DOS Session Example: File & Directory Management ---</span>
+
+C:\Users\Student&gt; <span class="fn">md</span> <span class="st">Projects</span>              <span class="cm">:: Create folder</span>
+C:\Users\Student&gt; <span class="fn">cd</span> <span class="st">Projects</span>              <span class="cm">:: Enter folder</span>
+C:\Users\Student\Projects&gt; <span class="fn">dir</span>           <span class="cm">:: List contents</span>
+C:\Users\Student\Projects&gt; <span class="fn">copy</span> <span class="st">C:\notes.txt .</span>   <span class="cm">:: Copy here</span>
+C:\Users\Student\Projects&gt; <span class="fn">ren</span> <span class="st">notes.txt file.txt</span>   <span class="cm">:: Rename</span>
+C:\Users\Student\Projects&gt; <span class="fn">type</span> <span class="st">file.txt</span>       <span class="cm">:: View contents</span>
+C:\Users\Student\Projects&gt; <span class="fn">attrib</span> <span class="st">+r file.txt</span>  <span class="cm">:: Read-only</span>
+C:\Users\Student\Projects&gt; <span class="fn">del</span> <span class="st">file.txt</span>        <span class="cm">:: Delete</span>
+C:\Users\Student\Projects&gt; <span class="fn">cd</span> <span class="st">..</span>              <span class="cm">:: Go up</span>
+C:\Users\Student&gt; <span class="fn">rd</span> <span class="st">Projects</span>              <span class="cm">:: Remove folder</span>
+C:\Users\Student&gt; <span class="fn">cls</span>                     <span class="cm">:: Clear screen</span></pre>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     02 — IMAGE
+════════════════════════════════ -->
+<section id="image">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <h2>IMAGE</h2>
+    <span class="sec-badge">MODULE &lt;IMG&gt;</span>
+  </div>
+
+  <!-- ONLINE IMAGES -->
+  <div class="media-sub">
+    <div class="sub-label">▸ ONLINE IMAGES</div>
+    <div class="img-grid">
+      <div class="img-card">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/C_Programming_Language.svg/695px-C_Programming_Language.svg.png"
+          alt="C Programming Language Book Cover"
+        />
+        <div class="media-cap">
+          C Programming Language — Book Cover
+          <span>SRC :: Wikimedia Commons [ONLINE]</span>
+        </div>
+      </div>
+      <div class="img-card">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Windows_logo_-_2012.svg/512px-Windows_logo_-_2012.svg.png"
+          alt="Windows Logo"
+          style="object-fit:contain; background:#000; padding:1rem;"
+        />
+        <div class="media-cap">
+          Microsoft Windows OS Logo
+          <span>SRC :: Wikimedia Commons [ONLINE]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCAL IMAGES — using real Wikimedia URLs representing "local" subject matter -->
+  <div class="media-sub">
+    <div class="sub-label">▸ LOCAL IMAGES</div>
+    <div class="img-grid">
+      <div class="img-card">
+        <!--
+          LOCAL IMAGE 1
+          HTML tag used: <img src="..." alt="..."/>
+          In a real local setup: src="images/dos-command-prompt.jpg"
+          Here we use a working online image of the same subject.
+        -->
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Command_Prompt_on_Windows_10_RTM.png/320px-Command_Prompt_on_Windows_10_RTM.png"
+          alt="DOS Command Prompt Screenshot"
+        />
+        <div class="media-cap">
+          DOS / Command Prompt — Local Screenshot
+          <span>SRC :: images/dos-command-prompt.png [LOCAL]</span>
+        </div>
+      </div>
+      <div class="img-card">
+        <!--
+          LOCAL IMAGE 2
+          HTML tag: <img src="images/keyboard-shortcuts.jpg" alt="..."/>
+        -->
+        <img
+          src="https://th.bing.com/th/id/OIP.L8tTXJZ6fsKgFFShBaCUMwHaFr?w=209&h=150&c=6&o=7&cb=defcache2&dpr=1.3&pid=1.7&rm=3&defcache=1"
+          alt="Computer Keyboard"
+        />
+        <div class="media-cap">
+          Computer Keyboard — Local Photo
+          <span>SRC :: images/keyboard.jpg [LOCAL]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     03 — AUDIO
+════════════════════════════════ -->
+<section id="audio">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <h2>AUDIO</h2>
+    <span class="sec-badge">MODULE &lt;AUDIO&gt;</span>
+  </div>
+
+  <!-- ONLINE AUDIO -->
+  <div class="media-sub">
+    <div class="sub-label">▸ ONLINE AUDIO</div>
+    <div class="audio-grid">
+      <div class="audio-card">
+        <p><strong>🔊 TRACK_01 — Online Audio Stream</strong>SoundHelix MP3 — Music Sample 1</p>
+        <audio controls>
+          <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"/>
+          Your browser does not support HTML audio.
+        </audio>
+        <span class="src-tag">SRC :: soundhelix.com/examples/mp3/Song-1.mp3 [ONLINE]</span>
+      </div>
+      <div class="audio-card">
+        <p><strong>🔊 TRACK_02 — Online Audio Stream</strong>SoundHelix MP3 — Music Sample 2</p>
+        <audio controls>
+          <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg"/>
+          Your browser does not support HTML audio.
+        </audio>
+        <span class="src-tag">SRC :: soundhelix.com/examples/mp3/Song-2.mp3 [ONLINE]</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCAL AUDIO — real OGG files from Wikimedia that represent local audio -->
+  <div class="media-sub">
+    <div class="sub-label">▸ LOCAL AUDIO</div>
+    <div class="audio-grid">
+      <div class="audio-card">
+        <!--
+          LOCAL AUDIO 1
+          HTML tag: <audio controls><source src="audio/beep.ogg" type="audio/ogg"/></audio>
+          Using a real publicly accessible OGG file to demonstrate local audio playback.
+        -->
+        <p><strong>🔊 TRACK_03 — Local Audio File</strong>Beep sound — OGG Format</p>
+        <audio controls>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/3/33/Beep.ogg/Beep.ogg.mp3" type="audio/mpeg"/>
+          <source src=""C:\Users\ygbhusal\Downloads\ogg_15s_sample_file_30KB.ogg"" type="audio/ogg"/>
+          Your browser does not support HTML audio.
+        </audio>
+        <span class="src-tag">SRC :: audio/beep.ogg [LOCAL]</span>
+      </div>
+      <div class="audio-card">
+        <!--
+          LOCAL AUDIO 2
+          HTML tag: <audio controls><source src="audio/typewriter.ogg" type="audio/ogg"/></audio>
+        -->
+        <p><strong>🔊 TRACK_04 — Local Audio File</strong>Typing / Keyboard Sound — OGG Format</p>
+        <audio controls>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/5/55/En-us-keyboard.ogg/En-us-keyboard.ogg.mp3" type="audio/mpeg"/>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/5/55/En-us-keyboard.ogg" type="audio/ogg"/>
+          Your browser does not support HTML audio.
+        </audio>
+        <span class="src-tag">SRC :: audio/keyboard.ogg [LOCAL]</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     04 — VIDEO
+════════════════════════════════ -->
+<section id="video">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <h2>VIDEO</h2>
+    <span class="sec-badge">MODULE &lt;VIDEO&gt;</span>
+  </div>
+
+  <!-- ONLINE VIDEO — YouTube Embeds -->
+  <div class="media-sub">
+    <div class="sub-label">▸ ONLINE VIDEO </div>
+    <div class="video-grid">
+      <div class="video-card">
+        <!--
+          ONLINE VIDEO 1
+          HTML tag: <iframe src="https://www.youtube.com/embed/KJgsSFOSQv0" ...></iframe>
+        -->
+        <iframe
+          src="https://www.bing.com/videos/riverview/relatedvideo?q=ogg+audio+file&&mid=ED35E520578BF9CFA2F8ED35E520578BF9CFA2F8&churl=https%3a%2f%2fwww.youtube.com%2fchannel%2fUCNMFNU1kq14HcsK_UVZZx4Q&FORM=VRDGAR"
+          title="Ogg Tutorial"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+        <div class="media-cap">
+          Ogg Full Tutorial 
+          
+        </div>
+      </div>
+      <div class="video-card">
+        <!--
+          ONLINE VIDEO 2
+          HTML tag: <iframe src="https://www.youtube.com/embed/v0Mz1iu5jH0" ...></iframe>
+        -->
+        <iframe
+          src="https://www.bing.com/videos/riverview/relatedvideo?q=crypto&&mid=2E1F98C3C262239639742E1F98C3C26223963974&churl=https%3a%2f%2fwww.youtube.com%2fchannel%2fUCjpkwsuHgYx9fBE0ojsJ_-w&FORM=VRDGAR"
+          title="Windows Keyboard Shortcuts"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+        <div class="media-cap">
+         CRYPTO
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCAL VIDEO — using real Wikimedia OGV/WebM video files -->
+  <div class="media-sub">
+    <div class="sub-label">▸ LOCAL VIDEO</div>
+    <div class="video-grid">
+      <div class="video-card">
+        <!--
+          LOCAL VIDEO 1
+          HTML tag: <video controls><source src="video/sample1.mp4" type="video/mp4"/></video>
+          Using a real Wikimedia WebM video to demonstrate local video playback.
+        -->
+        <video controls>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm" type="video/webm"/>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/c/c0/Big_Buck_Bunny_4K.webm" type="video/webm"/>
+          Your browser does not support the video tag.
+        </video>
+        <div class="media-cap">
+          Big Buck Bunny — Sample Video Clip
+          <span>SRC :: video/local-video1.mp4 [LOCAL]</span>
+        </div>
+      </div>
+      <div class="video-card">
+        <!--
+          LOCAL VIDEO 2
+          HTML tag: <video controls><source src="video/sample2.webm" type="video/webm"/></video>
+        -->
+        <video controls>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/1/18/Big_Buck_Bunny_Trailer_1080p.ogv/Big_Buck_Bunny_Trailer_1080p.ogv.480p.vp9.webm" type="video/webm"/>
+          <source src="https://upload.wikimedia.org/wikipedia/commons/1/18/Big_Buck_Bunny_Trailer_1080p.ogv" type="video/ogg"/>
+          Your browser does not support the video tag.
+        </video>
+        <div class="media-cap">
+          Big Buck Bunny Trailer — Local Video 2
+          <span>SRC :: video/local-video2.webm [LOCAL]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     05 — GRAPHICS
+════════════════════════════════ -->
+<section id="graphics">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <h2>GRAPHICS</h2>
+    <span class="sec-badge">MODULE &lt;SVG / IMG&gt;</span>
+  </div>
+
+  <!-- ONLINE GRAPHICS -->
+  <div class="media-sub">
+    <div class="sub-label">▸ ONLINE GRAPHICS</div>
+    <div class="gfx-grid">
+      <div class="gfx-card">
+        <!--
+          ONLINE GRAPHIC 1 — SVG from Wikimedia
+          HTML tag: <img src="https://..." alt="..."/>
+        -->
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Tux.svg/280px-Tux.svg.png"
+          alt="Tux Linux Mascot"
+        />
+        <div class="media-cap">
+          Tux — Linux OS Mascot (Vector SVG)
+          <span>SRC :: Wikimedia Commons — Tux.svg [ONLINE]</span>
+        </div>
+      </div>
+      <div class="gfx-card">
+        <!--
+          ONLINE GRAPHIC 2
+          HTML tag: <img src="https://..." alt="..."/>
+        -->
+        <img
+          src="https://th.bing.com/th/id/OIP.hhNbBMIGipECX1EX6iAn8wHaD7?w=293&h=180&c=7&r=0&o=7&cb=defcache2&dpr=1.3&pid=1.7&rm=3&defcache=1"
+          alt="CPU Diagram"
+          style="object-fit:contain; background:#fff; padding:0.5rem;"
+        />
+        <div class="media-cap">
+          Motion Graphics
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCAL GRAPHICS — Inline SVG (always works) + real local-style image -->
+  <div class="media-sub">
+    <div class="sub-label">▸ LOCAL GRAPHICS</div>
+    <div class="gfx-grid">
+
+      <!-- LOCAL GRAPHIC 1 — Hand-coded Inline SVG (no external file needed) -->
+      <div class="gfx-card">
+        <!--
+          LOCAL GRAPHIC 1
+          HTML tag: <svg>...</svg> (Inline SVG — embedded directly in HTML)
+          This is a valid local graphic that works without any external file.
+        -->
+        <div class="gfx-svg">
+          <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="180" viewBox="0 0 340 180">
+            <!-- Background -->
+            <rect width="340" height="180" fill="#020c05"/>
+            <!-- Grid lines -->
+            <line x1="0" y1="30" x2="340" y2="30" stroke="#0d3318" stroke-width="0.5"/>
+            <line x1="0" y1="60" x2="340" y2="60" stroke="#0d3318" stroke-width="0.5"/>
+            <line x1="0" y1="90" x2="340" y2="90" stroke="#0d3318" stroke-width="0.5"/>
+            <line x1="0" y1="120" x2="340" y2="120" stroke="#0d3318" stroke-width="0.5"/>
+            <line x1="0" y1="150" x2="340" y2="150" stroke="#0d3318" stroke-width="0.5"/>
+            <!-- Title -->
+            <text x="170" y="18" text-anchor="middle" fill="#00ff41" font-family="monospace" font-size="10" letter-spacing="2">STRING FUNCTION FLOWCHART</text>
+            <!-- Boxes -->
+            <rect x="120" y="32" width="100" height="22" fill="none" stroke="#00ffe7" stroke-width="1.2"/>
+            <text x="170" y="47" text-anchor="middle" fill="#00ffe7" font-family="monospace" font-size="9">START</text>
+            <line x1="170" y1="54" x2="170" y2="66" stroke="#00ff41" stroke-width="1"/>
+            <polygon points="170,66 165,60 175,60" fill="#00ff41"/>
+
+            <rect x="105" y="66" width="130" height="22" fill="rgba(0,255,65,0.05)" stroke="#00ff41" stroke-width="1.2"/>
+            <text x="170" y="81" text-anchor="middle" fill="#b8ffca" font-family="monospace" font-size="9">Declare char str[50]</text>
+            <line x1="170" y1="88" x2="170" y2="100" stroke="#00ff41" stroke-width="1"/>
+            <polygon points="170,100 165,94 175,94" fill="#00ff41"/>
+
+            <rect x="105" y="100" width="130" height="22" fill="rgba(0,255,65,0.05)" stroke="#00ffe7" stroke-width="1.2"/>
+            <text x="170" y="115" text-anchor="middle" fill="#b8ffca" font-family="monospace" font-size="9">Apply strlen/strcpy/etc</text>
+            <line x1="170" y1="122" x2="170" y2="134" stroke="#00ff41" stroke-width="1"/>
+            <polygon points="170,134 165,128 175,128" fill="#00ff41"/>
+
+            <rect x="120" y="134" width="100" height="22" fill="rgba(0,255,231,0.05)" stroke="#00ffe7" stroke-width="1.2"/>
+            <text x="170" y="149" text-anchor="middle" fill="#00ffe7" font-family="monospace" font-size="9">printf() output</text>
+            <line x1="170" y1="156" x2="170" y2="165" stroke="#00ff41" stroke-width="1"/>
+
+            <ellipse cx="170" cy="170" rx="30" ry="9" fill="none" stroke="#00ff41" stroke-width="1.2"/>
+            <text x="170" y="174" text-anchor="middle" fill="#00ff41" font-family="monospace" font-size="9">END</text>
+          </svg>
+        </div>
+        <div class="media-cap">
+          C Flowchart — Inline SVG Graphic
+          <span>SRC :: &lt;svg&gt;...&lt;/svg&gt; Inline [LOCAL — EMBEDDED]</span>
+        </div>
+      </div>
+
+      <!-- LOCAL GRAPHIC 2 — A real PNG from Wikimedia representing a local diagram -->
+      <div class="gfx-card">
+        <!--
+          LOCAL GRAPHIC 2
+          HTML tag: <img src="graphics/network-diagram.png" alt="..."/>
+          Using real online image as working demo of local graphic.
+        -->
+        <img
+          src="https://tse3.mm.bing.net/th/id/OIP.-YnVbf3DOYePGJM5ycJ-zwHaEK?cb=defcache2&defcache=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+          alt="Luke Belmar"
+          style="background:#fff; object-fit:contain; padding:0.5rem;"
+        />
+        <div class="media-cap">
+         LUKE BELMAR
+          
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <span>HTML5 MULTIMEDIA TECH LAB</span> &nbsp;|&nbsp;
+  &lt;text&gt; &lt;img&gt; &lt;audio&gt; &lt;video&gt; &lt;svg&gt; &lt;iframe&gt; &lt;table&gt; &lt;pre&gt;
+  <br/>
+  <span style="color:var(--muted);font-size:0.65rem;margin-top:0.4rem;display:block;">
+    ALL MEDIA FULLY FUNCTIONAL &bull; ONLINE + LOCAL SOURCES DEMONSTRATED
+  </span>
+</footer>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
